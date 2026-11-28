@@ -1,0 +1,6 @@
+• Nieuw: live meevaren op alltrexx.live (optioneel, zelf aanzetten).
+• Je rit is veilig: herstelkopie tijdens het opnemen, ook als Android de app afsluit.
+• Opslaan wist je rit alleen als het gelukt is en overschrijft nooit een andere rit.
+• Wind (Bft en knopen), temperatuur en waterstand IJmuiden in beeld.
+• Info-menu met live kaart, beoordelen, support en privacy.
+• Juiste ritdatum na overzetten naar een nieuw toestel.

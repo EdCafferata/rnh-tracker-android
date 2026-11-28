@@ -1,0 +1,6 @@
+• New: share your position live on alltrexx.live (optional, you switch it on).
+• Your ride is safe: a recovery copy is kept while recording, even if Android closes the app.
+• Saving only clears your ride when it succeeded and never overwrites another ride.
+• Wind (Bft and knots), temperature and IJmuiden water level on screen.
+• Info menu with live map, rate, support and privacy.
+• Correct ride dates after moving to a new phone.

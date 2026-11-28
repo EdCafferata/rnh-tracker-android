@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Save
@@ -28,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,16 +39,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import info.cafferata.rnhtracker.alltrexx.AlltrexxKoppeling
 import info.cafferata.rnhtracker.location.TrackingState
 import info.cafferata.rnhtracker.ui.map.OsmMapView
 import info.cafferata.rnhtracker.ui.map.TileServer
 import info.cafferata.rnhtracker.ui.theme.Rnh
+import info.cafferata.rnhtracker.weather.WeatherService
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackerScreen(
     state: TrackingState,
+    weather: WeatherService.Weather?,
+    onOpenLink: (String) -> Unit,
     onToggleTracking: () -> Unit,
     onSave: () -> Unit,
     onOpenFiles: () -> Unit,
@@ -55,6 +61,9 @@ fun TrackerScreen(
     var showSeaMarks by remember { mutableStateOf(false) }
     var followUser by remember { mutableStateOf(true) }
     var showLayerMenu by remember { mutableStateOf(false) }
+    var showInfoMenu by remember { mutableStateOf(false) }
+    var showAlltrexx by remember { mutableStateOf(false) }
+    val live by AlltrexxKoppeling.status.collectAsState()
 
     Box(modifier = Modifier.fillMaxSize()) {
         OsmMapView(
@@ -74,7 +83,22 @@ fun TrackerScreen(
                 .padding(12.dp),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
         ) {
-            RoundIconButton(icon = Icons.Filled.Folder, contentDescription = "Bestanden", onClick = onOpenFiles)
+            Row {
+                RoundIconButton(icon = Icons.Filled.Folder, contentDescription = "Bestanden", onClick = onOpenFiles)
+                Spacer(modifier = Modifier.size(8.dp))
+                Box {
+                    RoundIconButton(icon = Icons.Filled.Info, contentDescription = "Info", onClick = { showInfoMenu = true })
+                    DropdownMenu(expanded = showInfoMenu, onDismissRequest = { showInfoMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(if (live.actief) "Live delen op Alltrexx.live (aan)" else "Live delen op Alltrexx.live") },
+                            onClick = { showInfoMenu = false; showAlltrexx = true },
+                        )
+                        INFO_LINKS.forEach { (label, url) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = { showInfoMenu = false; onOpenLink(url) })
+                        }
+                    }
+                }
+            }
 
             Row {
                 Box {
@@ -110,6 +134,20 @@ fun TrackerScreen(
                 .navigationBarsPadding()
                 .padding(16.dp),
         ) {
+            if (live.actief) {
+                Text(
+                    "● LIVE op alltrexx.live als ${live.naam ?: "—"}",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .background(Rnh.red, RoundedCornerShape(12.dp))
+                        .clickable { showAlltrexx = true }
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+                Spacer(modifier = Modifier.size(8.dp))
+            }
+            WeatherCard(weather)
+            Spacer(modifier = Modifier.size(8.dp))
             StatsCard(state)
             Spacer(modifier = Modifier.size(12.dp))
             Row(
@@ -138,6 +176,44 @@ fun TrackerScreen(
                 }
             }
         }
+    }
+    if (showAlltrexx) {
+        AlltrexxDialog(
+            onOpenLiveMap = { onOpenLink(AlltrexxKoppeling.LIVE_KAART_URL) },
+            onDismiss = { showAlltrexx = false },
+        )
+    }
+}
+
+/** Links in het info-menu. De site-info-pagina's delen iOS en Android (cafferata.info/rnh-tracker/). */
+private val INFO_LINKS = listOf(
+    "Live kaart (alltrexx.live)" to AlltrexxKoppeling.LIVE_KAART_URL,
+    "Beoordeel de app" to "https://play.google.com/store/apps/details?id=info.cafferata.rnhtracker",
+    "Support" to "https://cafferata.info/rnh-tracker/support.html",
+    "Privacy" to "https://cafferata.info/rnh-tracker/privacy.html",
+)
+
+/** Wind, temperatuur en waterstand IJmuiden. Ontbrekende waarden als "—", nooit 0. */
+@Composable
+private fun WeatherCard(weather: WeatherService.Weather?) {
+    val dash = "—"
+    val wind = weather?.windKn?.let { kn ->
+        val arrow = weather.windDirection?.let { WeatherService.windArrow(it) + " " } ?: ""
+        val gust = weather.gustKn?.let { " (%.0f)".format(it) } ?: ""
+        "${arrow}Bft ${WeatherService.beaufort(kn)} · %.0f$gust kn".format(kn)
+    } ?: dash
+    val temp = weather?.temperature?.let { "%.0f °C".format(it) } ?: dash
+    val water = weather?.waterLevelCm?.let { "%+.0f cm NAP".format(it) } ?: dash
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+    ) {
+        StatItem(label = "WIND", value = wind)
+        StatItem(label = "TEMP", value = temp)
+        StatItem(label = "WATERSTAND", value = water)
     }
 }
 
