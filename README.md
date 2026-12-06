@@ -2,7 +2,11 @@
 
 🔒 Laatste security check: 2026-12-05 21:01 CET
 
+[![Get it on Google Play](https://img.shields.io/badge/Google%20Play-live%20🟢-brightgreen)](https://play.google.com/store/apps/details?id=info.cafferata.rnhtracker)
+
 Android port of [RNH GPX Tracker](https://github.com/EdCafferata/RNH-GpxTracker) (internally `OpenRHNTracker`), a free GPX tracker originally built for the Ronde om Noord-Holland.
+
+🟢 **Live on Google Play** since 29 November 2026 (1.1.0, vc3): https://play.google.com/store/apps/details?id=info.cafferata.rnhtracker
 
 This is a rebrand of [BVK Tracker Android](https://github.com/EdCafferata/bvk-tracker-android) — the iOS app is itself a clone of BVK GPX Tracker, so the Android port follows the same pattern: same architecture, different branding, colors, and default map location. See that repo's README for the shared Milestone 1 feature list and the full multi-milestone roadmap (weather/water-level overlays, scale bar, preferences, Wear OS companion — none of that is ported yet, on either BVK or RNH Android).
 
